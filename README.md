@@ -88,3 +88,7 @@ target\release\antimylo.exe --dump-ocr samples\monday_23_11_2026.jpg
    ```
 
 В `android/app/build.gradle.kts` уже включён `useLegacyPackaging = true` и отключено сжатие `.onnx`/`.yml`, чтобы не тащить лишний вес и не грузить модели целиком в память при старте.
+
+## Лицензия
+
+Проект распространяется под лицензией **MIT** ([LICENSE](LICENSE)) — код можно свободно использовать и дорабатывать при сохранении указания автора (`Lipisin23`).
