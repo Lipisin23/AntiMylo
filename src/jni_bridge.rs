@@ -3,7 +3,18 @@ use jni::objects::{JClass, JString};
 use jni::sys::jboolean;
 use jni::EnvUnowned;
 use serde_json::json;
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
+
+fn format_panic_payload(payload: Box<dyn std::any::Any + Send>) -> String {
+    if let Some(s) = payload.downcast_ref::<&str>() {
+        (*s).to_string()
+    } else if let Some(s) = payload.downcast_ref::<String>() {
+        s.clone()
+    } else {
+        "Внутренняя ошибка парсера (panic)".to_string()
+    }
+}
 
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_autoparserasp_NativeParser_parseScheduleJson<'caller>(
@@ -20,15 +31,22 @@ pub extern "system" fn Java_com_autoparserasp_NativeParser_parseScheduleJson<'ca
         let image_str = image_chars.to_str().into_owned();
         let is_weak = weak_mobile;
 
-        let res_json = match run_parse(&models_str, &image_str, is_weak) {
-            Ok(page) => json!({
+        let res_json = match catch_unwind(AssertUnwindSafe(|| {
+            run_parse(&models_str, &image_str, is_weak)
+        })) {
+            Ok(Ok(page)) => json!({
                 "ok": true,
                 "page": page
             })
             .to_string(),
-            Err(err) => json!({
+            Ok(Err(err)) => json!({
                 "ok": false,
                 "error": format!("{:#}", err)
+            })
+            .to_string(),
+            Err(panic_payload) => json!({
+                "ok": false,
+                "error": format_panic_payload(panic_payload)
             })
             .to_string(),
         };
@@ -48,7 +66,8 @@ pub extern "system" fn Java_com_autoparserasp_NativeParser_normalizeClassName<'c
     let outcome = unowned_env.with_env(|env| -> Result<JString<'_>, jni::errors::Error> {
         let raw_chars = raw_class.mutf8_chars(env)?;
         let raw = raw_chars.to_str().into_owned();
-        let norm = normalize_class_query(&raw);
+        let norm = catch_unwind(AssertUnwindSafe(|| normalize_class_query(&raw)))
+            .unwrap_or_else(|_| raw.trim().to_uppercase());
         JString::from_str(env, norm)
     });
 

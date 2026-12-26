@@ -1,3 +1,4 @@
+pub mod canteen;
 pub mod cv_table;
 pub mod parser;
 

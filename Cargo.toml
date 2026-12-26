@@ -15,6 +15,7 @@ path = "src/main.rs"
 [dependencies]
 anyhow = "1"
 chrono = "0.4"
+flate2 = "1"
 image = "0.25"
 pure-onnx-ocr = "0.3.2"
 regex = "1"
@@ -32,7 +33,6 @@ jni = "0.22"
 [profile.release]
 opt-level = "s"
 lto = "thin"
-panic = "abort"
 strip = true
 
 [profile.release.package.tract-onnx]

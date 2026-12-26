@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
+import kotlin.math.roundToInt
 
 class ScheduleWidgetProvider : AppWidgetProvider() {
 
@@ -18,6 +19,11 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
     ) {
         for (widgetId in appWidgetIds) {
             updateWidget(context, appWidgetManager, widgetId)
+        }
+        val cached = ScheduleStorage.loadCanteenMenu(context)
+        val todayIso = CanteenFetcher.todayIso()
+        if (cached == null || cached.dateIso != todayIso || cached.sourceType == "unavailable") {
+            CanteenWidgetRefreshJob.schedule(context.applicationContext)
         }
     }
 
@@ -37,6 +43,9 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
         private val roomIds = intArrayOf(
             R.id.room_1, R.id.room_2, R.id.room_3, R.id.room_4,
             R.id.room_5, R.id.room_6, R.id.room_7, R.id.room_8, R.id.room_9
+        )
+        private val dishIds = intArrayOf(
+            R.id.dish_1, R.id.dish_2, R.id.dish_3, R.id.dish_4
         )
 
         fun updateAllWidgets(context: Context) {
@@ -66,6 +75,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
 
             val selectedClass = ScheduleStorage.getSelectedClass(context)
             val page = ScheduleStorage.loadParsedPage(context)
+            val extraParts = mutableListOf<String>()
 
             views.setTextViewText(R.id.widget_class_badge, selectedClass)
 
@@ -112,7 +122,52 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                             views.setViewVisibility(rowIds[i], View.GONE)
                         }
                     }
+                    if (matched.lessons.size > rowIds.size) {
+                        extraParts.add("+ ещё ${matched.lessons.size - rowIds.size} ур.")
+                    }
                 }
+            }
+
+            val todayIso = CanteenFetcher.todayIso()
+            val canteen = ScheduleStorage.loadCanteenMenu(context)
+            if (canteen == null || canteen.dateIso != todayIso) {
+                views.setTextViewText(R.id.widget_canteen_kcal, "")
+                views.setViewVisibility(R.id.widget_canteen_hint, View.VISIBLE)
+                views.setTextViewText(
+                    R.id.widget_canteen_hint,
+                    if (canteen == null) "Откройте приложение для загрузки меню" else "Обновляем меню дня…"
+                )
+                for (id in dishIds) views.setViewVisibility(id, View.GONE)
+            } else {
+                views.setTextViewText(
+                    R.id.widget_canteen_kcal,
+                    if (canteen.totalKcal > 0f) "${canteen.totalKcal.roundToInt()} ккал" else ""
+                )
+                if (canteen.dishes.isEmpty()) {
+                    views.setViewVisibility(R.id.widget_canteen_hint, View.VISIBLE)
+                    views.setTextViewText(R.id.widget_canteen_hint, canteen.sourceDetail)
+                    for (id in dishIds) views.setViewVisibility(id, View.GONE)
+                } else {
+                    views.setViewVisibility(R.id.widget_canteen_hint, View.GONE)
+                    for (i in dishIds.indices) {
+                        if (i < canteen.dishes.size) {
+                            views.setViewVisibility(dishIds[i], View.VISIBLE)
+                            views.setTextViewText(dishIds[i], "• ${canteen.dishes[i].name}")
+                        } else {
+                            views.setViewVisibility(dishIds[i], View.GONE)
+                        }
+                    }
+                    if (canteen.dishes.size > dishIds.size) {
+                        extraParts.add("+ ещё ${canteen.dishes.size - dishIds.size} блюд(а)")
+                    }
+                }
+            }
+
+            if (extraParts.isEmpty()) {
+                views.setViewVisibility(R.id.widget_more_hint, View.GONE)
+            } else {
+                views.setViewVisibility(R.id.widget_more_hint, View.VISIBLE)
+                views.setTextViewText(R.id.widget_more_hint, extraParts.joinToString(" • "))
             }
 
             appWidgetManager.updateAppWidget(appWidgetId, views)

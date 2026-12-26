@@ -160,7 +160,7 @@ pub fn prepare_cv(raw_img: &DynamicImage) -> PreprocessedCv {
     let v_x_bounds = if long_vx.len() >= 2 {
         (
             long_vx.iter().copied().fold(f32::INFINITY, f32::min).floor().max(0.0) as usize,
-            long_vx.iter().copied().fold(0.0f32, f32::max).ceil().min((w - 1) as f32) as usize,
+            long_vx.iter().copied().fold(0.0f32, f32::max).ceil().min(w.saturating_sub(1) as f32) as usize,
         )
     } else {
         (0, w.saturating_sub(1))
@@ -278,7 +278,7 @@ pub fn estimate_skew_deg(img: &GrayImage) -> f32 {
         let rad = deg.to_radians();
         let cos = rad.cos();
         let sin = rad.sin();
-        let mut row_sums = vec![0u32; sh as usize];
+        let mut row_sums = Vec::with_capacity(((sh_i.max(0)) as usize) / 2 + 1);
         for y in (4..sh_i - 4).step_by(2) {
             let dy = y as f32 - cy;
             let mut dark = 0u32;
@@ -292,10 +292,13 @@ pub fn estimate_skew_deg(img: &GrayImage) -> f32 {
                     }
                 }
             }
-            row_sums[y as usize] = dark;
+            row_sums.push(dark);
         }
-        let n = (sh_i / 2) as f64;
-        let mean = row_sums.iter().map(|&v| v as f64).sum::<f64>() / n.max(1.0);
+        if row_sums.is_empty() {
+            return 0.0;
+        }
+        let n = row_sums.len() as f64;
+        let mean = row_sums.iter().map(|&v| v as f64).sum::<f64>() / n;
         row_sums
             .iter()
             .map(|&v| {
@@ -528,12 +531,14 @@ fn detect_h_lines(mask: &[u8], w: usize, h: usize, v_x_bounds: (usize, usize)) -
         for existing in merged.iter_mut() {
             let overlap = ln.x_min.max(existing.x_min) < ln.x_max.min(existing.x_max);
             if overlap && (ln.y_avg - existing.y_avg).abs() < 9.0 {
+                let w_old = existing.x_max.saturating_sub(existing.x_min).max(1) as f32;
+                let w_new = ln.x_max.saturating_sub(ln.x_min).max(1) as f32;
+                existing.y_avg = (existing.y_avg * w_old + ln.y_avg * w_new) / (w_old + w_new);
                 existing.x_min = existing.x_min.min(ln.x_min);
                 existing.x_max = existing.x_max.max(ln.x_max);
-                existing.y_avg = (existing.y_avg + ln.y_avg) * 0.5;
                 for i in 0..existing.y_samples.len().min(ln.y_samples.len()) {
                     if let (Some(a), Some(b)) = (existing.y_samples[i], ln.y_samples[i]) {
-                        existing.y_samples[i] = Some((a + b) * 0.5);
+                        existing.y_samples[i] = Some((a * w_old + b * w_new) / (w_old + w_new));
                     } else if ln.y_samples[i].is_some() {
                         existing.y_samples[i] = ln.y_samples[i];
                     }
@@ -1517,18 +1522,6 @@ fn extract_header_strips(cv: &PreprocessedCv, table_top_y: usize) -> Vec<RgbImag
     }
 
     // Collect runs horizontally with wider tolerance (222) so faint dates like `26.11.2026` stay complete
-    let mut col_ink_raw = vec![false; w];
-    for x in (w * 3 / 100)..(w - (w * 3 / 100)) {
-        for y in 4..max_y {
-            let idx = y * w + x;
-            if cv.h_mask[idx] == 0 && cv.v_mask[idx] == 0 && raw[idx] < 222 {
-                col_ink_raw[x] = true;
-                break;
-            }
-        }
-    }
-    let _ = col_ink_raw;
-
     let mut row_has_ink = vec![false; max_y];
     for y in 4..max_y {
         let mut dark = 0usize;
@@ -2327,10 +2320,15 @@ pub fn extract_table_cells(cv: &PreprocessedCv) -> Option<CvTableExtraction> {
 /// Returns a copy of `norm_gray` with detected grid lines softly erased to white (255),
 /// preventing table borders from touching or merging with letters during DBNet+SVTR OCR.
 pub fn clean_grid_lines_for_ocr(cv: &PreprocessedCv) -> DynamicImage {
-    let v_count = cv.v_lines.len();
-    let h_count = cv.h_lines.len();
-    let _ = (v_count, h_count);
-    DynamicImage::ImageLuma8(cv.norm_gray.clone())
+    let mut cleaned = cv.norm_gray.clone();
+    let pixels = cleaned.as_mut();
+    let len = pixels.len().min(cv.h_mask.len()).min(cv.v_mask.len());
+    for i in 0..len {
+        if cv.h_mask[i] != 0 || cv.v_mask[i] != 0 {
+            pixels[i] = 255;
+        }
+    }
+    DynamicImage::ImageLuma8(cleaned)
 }
 
 #[derive(Debug, Clone)]
@@ -2436,10 +2434,15 @@ pub fn extract_grid_layout(cv: &PreprocessedCv) -> Option<CvGridLayout> {
         let cand_y1 = (owned_h[0].y_avg - 3.0).max(cand_y0 as f32 + 4.0) as usize;
         let x0_check = owned_h.iter().map(|l| l.x_min).min().unwrap_or(0);
         let x1_check = owned_h.iter().map(|l| l.x_max).max().unwrap_or(w);
+        // Require >= 2 INTERIOR vertical lines to extend above owned_h[0] (ignore page-edge lines)
         let v_above_top = cv
             .v_lines
             .iter()
-            .filter(|v| (v.y_min as f32) < owned_h[0].y_avg - 15.0)
+            .filter(|v| {
+                v.x_avg > x0_check as f32 + 50.0
+                    && v.x_avg < x1_check as f32 - 50.0
+                    && (v.y_min as f32) < owned_h[0].y_avg - 15.0
+            })
             .count();
         if v_above_top >= 2 && cell_ink_bounds(cv, x0_check, cand_y0, x1_check, cand_y1).is_some() {
             let synth_y = (owned_h[0].y_avg - median_pitch).max(2.0);

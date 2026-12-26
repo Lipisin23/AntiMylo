@@ -33,15 +33,26 @@ impl OcrBox {
         let mut y2 = f64::NEG_INFINITY;
         let pts: Vec<_> = r.bounding_box.exterior().points().collect();
         for pt in &pts {
-            x1 = x1.min(pt.x());
-            y1 = y1.min(pt.y());
-            x2 = x2.max(pt.x());
-            y2 = y2.max(pt.y());
+            let px = pt.x();
+            let py = pt.y();
+            if px.is_finite() && py.is_finite() {
+                x1 = x1.min(px);
+                y1 = y1.min(py);
+                x2 = x2.max(px);
+                y2 = y2.max(py);
+            }
+        }
+        if !x1.is_finite() || !y1.is_finite() || !x2.is_finite() || !y2.is_finite() {
+            x1 = 0.0;
+            y1 = 0.0;
+            x2 = 0.0;
+            y2 = 0.0;
         }
         let slope = if pts.len() >= 4 {
             let dx = pts[1].x() - pts[0].x();
-            if dx.abs() > 60.0 {
-                Some((pts[1].y() - pts[0].y()) / dx)
+            if dx.is_finite() && dx.abs() > 60.0 {
+                let s = (pts[1].y() - pts[0].y()) / dx;
+                if s.is_finite() { Some(s) } else { None }
             } else {
                 None
             }
@@ -256,11 +267,7 @@ impl ScheduleParserEngine {
                 .map(OcrBox::from_result)
                 .filter(|b| !b.text.is_empty())
                 .collect();
-            boxes.sort_by(|a, b| {
-                a.cy.partial_cmp(&b.cy)
-                    .unwrap()
-                    .then(a.cx.partial_cmp(&b.cx).unwrap())
-            });
+            boxes.sort_by(|a, b| a.cy.total_cmp(&b.cy).then(a.cx.total_cmp(&b.cx)));
             return Ok(self.parse_with_cv_hint(ocr, &clean_img, img_w, img_h, &boxes, hint_opt.as_ref()));
         }
 
@@ -283,11 +290,7 @@ impl ScheduleParserEngine {
             .map(OcrBox::from_result)
             .filter(|b| !b.text.is_empty())
             .collect();
-        boxes.sort_by(|a, b| {
-            a.cy.partial_cmp(&b.cy)
-                .unwrap()
-                .then(a.cx.partial_cmp(&b.cx).unwrap())
-        });
+        boxes.sort_by(|a, b| a.cy.total_cmp(&b.cy).then(a.cx.total_cmp(&b.cx)));
 
         Ok(self.parse_with_cv_hint(ocr, &clean_img, img_w, img_h, &boxes, hint_opt.as_ref()))
     }
@@ -319,10 +322,11 @@ impl ScheduleParserEngine {
                     if weekday.is_none() {
                         weekday = wd2;
                     }
+                    let got_new_date = date.is_none() && dt2.is_some();
                     if date.is_none() {
                         date = dt2;
                     }
-                    if raw_header.is_none() || date.is_some() {
+                    if raw_header.is_none() || got_new_date {
                         if let Some(r) = rh2 {
                             raw_header = Some(r);
                         }
@@ -442,7 +446,11 @@ impl ScheduleParserEngine {
                             }
                             continue;
                         }
-                        if subject.chars().count() <= 2 && room_str.is_empty() {
+                        let is_known_short = matches!(
+                            subject.as_str(),
+                            "ОБЖ" | "ОБЗР" | "ОРКСЭ" | "ПРМЗ" | "МХК" | "ФК"
+                        );
+                        if subject.chars().count() <= 2 && room_str.is_empty() && !is_known_short {
                             if let Some(n) = lesson_num {
                                 fallback_num = n;
                             }
@@ -455,10 +463,7 @@ impl ScheduleParserEngine {
                                 .to_lowercase()
                                 .chars()
                                 .any(|c| "аеёиоуыэюя".contains(c))
-                            && !matches!(
-                                subject.as_str(),
-                                "ОБЖ" | "ОБЗР" | "ОРКСЭ" | "ПРМЗ" | "МХК" | "ФК"
-                            )
+                            && !is_known_short
                         {
                             if let Some(n) = lesson_num {
                                 fallback_num = n;
@@ -616,12 +621,12 @@ impl ScheduleParserEngine {
         let block_slope = if slopes.is_empty() {
             0.0
         } else {
-            slopes.sort_by(|a, b| a.partial_cmp(b).unwrap());
+            slopes.sort_by(|a, b| a.total_cmp(b));
             slopes[slopes.len() / 2]
         };
         let ref_x = cw * 0.45;
         let norm_y = |b: &OcrBox| b.cy - block_slope * (b.cx - ref_x);
-        left_boxes.sort_by(|a, b| norm_y(a).partial_cmp(&norm_y(b)).unwrap());
+        left_boxes.sort_by(|a, b| norm_y(a).total_cmp(&norm_y(b)));
 
         let mut rows: Vec<(f64, Vec<&OcrBox>)> = Vec::new();
         for b in left_boxes {
@@ -644,7 +649,7 @@ impl ScheduleParserEngine {
                 .iter()
                 .enumerate()
                 .map(|(i, (ry, _))| (i, (rny - *ry).abs()))
-                .min_by(|a, b| a.1.partial_cmp(&b.1).unwrap())
+                .min_by(|a, b| a.1.total_cmp(&b.1))
             {
                 if best_dist <= 34.0 && row_rooms[best_idx].is_none() {
                     row_rooms[best_idx] = Some(clean_room_text(&rb.text));
@@ -655,7 +660,7 @@ impl ScheduleParserEngine {
         let mut lessons = Vec::new();
         let mut fallback_num = 0u8;
         for (r_idx, (_, mut row)) in rows.into_iter().enumerate() {
-            row.sort_by(|a, b| a.x1.partial_cmp(&b.x1).unwrap());
+            row.sort_by(|a, b| a.x1.total_cmp(&b.x1));
             let mut lesson_num: Option<u8> = None;
             let mut subject_parts: Vec<String> = Vec::new();
             let mut room: Option<String> = row_rooms[r_idx].clone();
@@ -784,7 +789,7 @@ impl ScheduleParserEngine {
                 .min_by(|(_, (a0, a1, _)), (_, (b0, b1, _))| {
                     let da = if cx < *a0 { a0 - cx } else if cx > *a1 { cx - a1 } else { 0.0 };
                     let db = if cx < *b0 { b0 - cx } else if cx > *b1 { cx - b1 } else { 0.0 };
-                    da.partial_cmp(&db).unwrap()
+                    da.total_cmp(&db)
                 })
                 .map(|(i, _)| i)
                 .unwrap_or(0)
@@ -833,7 +838,7 @@ impl ScheduleParserEngine {
             }
         }
 
-        headers.sort_by(|a, b| a.cy.partial_cmp(&b.cy).unwrap());
+        headers.sort_by(|a, b| a.cy.total_cmp(&b.cy));
         let mut block_ys: Vec<f64> = Vec::new();
         for hb in &headers {
             if block_ys.last().map_or(true, |&ly| (hb.cy - ly).abs() > 80.0) {
@@ -912,7 +917,7 @@ impl ScheduleParserEngine {
             let b_idx = block_ys
                 .iter()
                 .enumerate()
-                .min_by(|(_, a), (_, b)| ((*a - hb.cy).abs()).partial_cmp(&((*b - hb.cy).abs())).unwrap())
+                .min_by(|(_, a), (_, b)| ((*a - hb.cy).abs()).total_cmp(&((*b - hb.cy).abs())))
                 .map(|(i, _)| i)
                 .unwrap_or(0);
 
@@ -960,14 +965,14 @@ impl ScheduleParserEngine {
             let block_slope = if slopes.is_empty() {
                 0.0
             } else {
-                slopes.sort_by(|a, b| a.partial_cmp(b).unwrap());
+                slopes.sort_by(|a, b| a.total_cmp(b));
                 slopes[slopes.len() / 2]
             };
 
             let ref_x = c_lo + col_w * 0.45;
             let norm_y = |b: &OcrBox| b.cy - block_slope * (b.cx - ref_x);
 
-            left_boxes.sort_by(|a, b| norm_y(a).partial_cmp(&norm_y(b)).unwrap());
+            left_boxes.sort_by(|a, b| norm_y(a).total_cmp(&norm_y(b)));
 
             let mut rows: Vec<(f64, Vec<&OcrBox>)> = Vec::new();
             for b in left_boxes {
@@ -990,7 +995,7 @@ impl ScheduleParserEngine {
                     .iter()
                     .enumerate()
                     .map(|(i, (ry, _))| (i, (rny - *ry).abs()))
-                    .min_by(|a, b| a.1.partial_cmp(&b.1).unwrap())
+                    .min_by(|a, b| a.1.total_cmp(&b.1))
                 {
                     if best_dist <= 34.0 && row_rooms[best_idx].is_none() {
                         row_rooms[best_idx] = Some(clean_room_text(&rb.text));
@@ -1002,7 +1007,7 @@ impl ScheduleParserEngine {
             let mut fallback_num = 0u8;
 
             for (r_idx, (_, mut row)) in rows.into_iter().enumerate() {
-                row.sort_by(|a, b| a.x1.partial_cmp(&b.x1).unwrap());
+                row.sort_by(|a, b| a.x1.total_cmp(&b.x1));
                 let mut lesson_num: Option<u8> = None;
                 let mut subject_parts: Vec<String> = Vec::new();
                 let mut room: Option<String> = row_rooms[r_idx].clone();
@@ -1180,11 +1185,7 @@ pub fn run_raw_ocr(engine: &OcrEngine, image_path: &Path) -> Result<(DynamicImag
         .map(OcrBox::from_result)
         .filter(|b| !b.text.is_empty())
         .collect();
-    boxes.sort_by(|a, b| {
-        a.cy.partial_cmp(&b.cy)
-            .unwrap()
-            .then(a.cx.partial_cmp(&b.cx).unwrap())
-    });
+    boxes.sort_by(|a, b| a.cy.total_cmp(&b.cy).then(a.cx.total_cmp(&b.cx)));
     Ok((clean_img, boxes))
 }
 
@@ -1216,6 +1217,7 @@ pub fn normalize_class_query(raw: &str) -> String {
         .chars()
         .map(|c| match c {
             'A' => 'А',
+            // PP-OCRv5 frequently emits Latin 'B' for printed Cyrillic 'Б' (e.g. "7Б", "9Б")
             'B' => 'Б',
             'C' => 'С',
             'E' => 'Е',
@@ -1269,7 +1271,8 @@ fn parse_class_header_inner(raw: &str, allow_single_digit: bool) -> Option<Strin
         }
     }
     let norm = normalize_class_query(&fixed);
-    let re = Regex::new(r"^(\d{1,2})([А-ЯЁ])?$").unwrap();
+    static CLASS_RE: OnceLock<Regex> = OnceLock::new();
+    let re = CLASS_RE.get_or_init(|| Regex::new(r"^(\d{1,2})([А-ЯЁ])?$").expect("valid class regex"));
     let caps = re.captures(&norm)?;
     let grade: u8 = caps.get(1)?.as_str().parse().ok()?;
     if !(1..=11).contains(&grade) {
@@ -1282,7 +1285,9 @@ fn parse_class_header_inner(raw: &str, allow_single_digit: bool) -> Option<Strin
 }
 
 fn parse_header_texts(texts: &[String]) -> (Option<String>, Option<String>, Option<String>) {
-    let date_re = Regex::new(r"(\d{1,2})[.,/](\d{2})[.,/](20\d{2})").unwrap();
+    static DATE_RE: OnceLock<Regex> = OnceLock::new();
+    let date_re =
+        DATE_RE.get_or_init(|| Regex::new(r"(\d{1,2})[.,/](\d{2})[.,/](20\d{2})").expect("valid date regex"));
     let weekdays = [
         ("ПОНЕДЕЛЬНИК", "Понедельник"),
         ("ВТОРНИК", "Вторник"),
@@ -1423,7 +1428,12 @@ fn clean_room_text(raw: &str) -> String {
     s = s.replace([' ', '-'], "");
     s = s.trim_matches('/').to_string();
     if let Some((left, right)) = s.split_once('/') {
-        if left.len() == 3 && left.ends_with('1') && right.len() == 2 {
+        if left.len() == 3
+            && left.chars().all(|c| c.is_ascii_digit())
+            && left.ends_with('1')
+            && right.len() == 2
+            && right.chars().all(|c| c.is_ascii_digit())
+        {
             return format!("{}/{}", &left[..2], right);
         }
     }
@@ -1468,17 +1478,10 @@ fn split_merged_lesson_text(text: &str) -> (Option<u8>, String, Option<String>) 
     if let Some((_, first)) = chars.next() {
         let maybe_digit = match first {
             '1'..='9' => first.to_digit(10).map(|d| d as u8),
-            'б' => {
-                if let Some((_, second)) = chars.next() {
-                    if second != 'и' && second != 'н' && second != '1' {
-                        Some(6)
-                    } else {
-                        None
-                    }
-                } else {
-                    None
-                }
-            }
+            'б' => match chars.next() {
+                Some((_, second)) if second.is_whitespace() || second == '.' => Some(6),
+                _ => None,
+            },
             _ => None,
         };
         if let Some(d) = maybe_digit {
@@ -1529,6 +1532,7 @@ fn clean_cyrillic_word(word: &str, fix_digits_as_cyr: bool) -> String {
             'y' => 'у',
             'v' => 'в',
             'A' => 'А',
+            // PP-OCRv5 frequently emits Latin 'B' for printed Cyrillic 'Б' (e.g. "7Б", "9Б")
             'B' => 'Б',
             'C' => 'С',
             'E' => 'Е',
@@ -1801,8 +1805,10 @@ fn normalize_single_subject_segment(raw: &str) -> String {
     let mut core = cleaned.as_str();
     let mut suffix = String::new();
 
-    let lower_cleaned = cleaned.to_lowercase();
-    if let Some(pos) = lower_cleaned.find("(техно") {
+    if let Some((pos, _)) = cleaned
+        .char_indices()
+        .find(|(idx, ch)| *ch == '(' && cleaned[*idx..].to_lowercase().starts_with("(техно"))
+    {
         let head = cleaned[..pos].trim();
         let tail_raw = cleaned[pos..].trim();
         let head_fix = if ocr_weighted_distance(&head.to_lowercase(), "труд") <= 1.1 {
@@ -1835,8 +1841,12 @@ fn normalize_single_subject_segment(raw: &str) -> String {
             let exam = normalize_class_query(last);
             if matches!(exam.as_str(), "ЕГЭ" | "ОГЭ") {
                 suffix = format!(" в {}", exam);
-                let cut = cleaned.len() - last.len() - parts[parts.len() - 2].len() - 1;
-                core = cleaned[..cut].trim();
+                let without_last = cleaned.strip_suffix(last).unwrap_or(&cleaned).trim_end();
+                let prep = parts[parts.len() - 2];
+                core = without_last
+                    .strip_suffix(prep)
+                    .unwrap_or(without_last)
+                    .trim_end();
             }
         }
     }

@@ -2,60 +2,48 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0D1117"
+    android:background="#F4F7FC"
     android:orientation="vertical">
 
-    <!-- Top App Header -->
+    <!-- Minimal Top Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
+        android:paddingStart="18dp"
         android:paddingTop="14dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="10dp">
+        android:paddingEnd="18dp"
+        android:paddingBottom="6dp">
 
-        <LinearLayout
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="-0.02"
+            android:text="АнтиМыло"
+            android:textColor="#0F1E36"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_top_dot"
+            android:layout_width="7dp"
+            android:layout_height="7dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/dot_mint" />
+
+        <TextView
+            android:id="@+id/tv_top_status"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="-0.02"
-                android:text="АнтиМыло"
-                android:textColor="#F9FAFB"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Фото расписания → виджет рабочего стола"
-                android:textColor="#8B949E"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <Button
-            android:id="@+id/btn_pin_widget"
-            style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="38dp"
-            android:background="@drawable/btn_secondary_bg"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:text="+ Виджет"
-            android:textAllCaps="false"
-            android:textColor="#E5E7EB"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:gravity="end"
+            android:text="Готов"
+            android:textColor="#8697B0"
+            android:textSize="11.5sp" />
     </LinearLayout>
 
+    <!-- Scrollable Tab Content -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -69,41 +57,226 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="16dp"
-            android:paddingTop="4dp"
+            android:paddingTop="8dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="24dp">
+            android:paddingBottom="20dp">
 
-            <!-- Source & Controls Card -->
+            <!-- ================= TAB 1: SCHEDULE ================= -->
             <LinearLayout
+                android:id="@+id/tab_schedule_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/card_bg"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:orientation="vertical">
 
-                <!-- Preview + File meta row -->
+                <!-- Editorial Hero Date Header -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_day_banner"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.08"
+                            android:text="РАСПИСАНИЕ"
+                            android:textColor="#8697B0"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_date_pill"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="Сегодня"
+                            android:textColor="#0F1E36"
+                            android:textSize="26sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_result_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/chip_inactive_bg"
+                        android:paddingStart="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="6dp"
+                        android:text="7А"
+                        android:textColor="#0F1E36"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Progress Banner -->
+                <LinearLayout
+                    android:id="@+id/progress_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/card_bg"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="24dp"
+                    android:visibility="gone">
+
+                    <ProgressBar
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:indeterminateTint="#4A8FE7" />
+
+                    <TextView
+                        android:id="@+id/tv_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Разбираем таблицу…"
+                        android:textColor="#0F1E36"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Class Chips Scroller -->
+                <HorizontalScrollView
+                    android:id="@+id/chips_scroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:scrollbars="none"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/classes_chips_container"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <!-- Clean Hairline Grouped Lessons Sheet -->
+                <LinearLayout
+                    android:id="@+id/lessons_sheet"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/card_bg"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="4dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/lessons_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+
+                <!-- Empty State Card -->
+                <LinearLayout
+                    android:id="@+id/empty_schedule_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/card_bg"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingStart="20dp"
+                    android:paddingTop="28dp"
+                    android:paddingEnd="20dp"
+                    android:paddingBottom="26dp">
+
+                    <TextView
+                        android:id="@+id/tv_result_empty"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Нет изменений на листе"
+                        android:textColor="#0F1E36"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:text="Выбери или вставь фото таблицы —\nстоловка подтянется с сайта сама"
+                        android:textColor="#526682"
+                        android:textSize="12.5sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btn_pick_photo"
+                            style="?android:attr/borderlessButtonStyle"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/btn_primary_bg"
+                            android:minHeight="0dp"
+                            android:text="Выбрать фото"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btn_paste_photo"
+                            style="?android:attr/borderlessButtonStyle"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/btn_secondary_bg"
+                            android:minHeight="0dp"
+                            android:text="Вставить"
+                            android:textAllCaps="false"
+                            android:textColor="#0F1E36"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Compact Photo Chip (shown after photo is loaded) -->
+                <LinearLayout
+                    android:id="@+id/photo_bar_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/card_bg"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="10dp"
+                    android:visibility="gone">
+
                     <ImageView
                         android:id="@+id/iv_preview"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
                         android:background="@drawable/input_bg"
                         android:clickable="true"
                         android:contentDescription="Просмотр фото"
                         android:focusable="true"
-                        android:padding="2dp"
-                        android:scaleType="centerCrop"
-                        android:visibility="gone" />
+                        android:scaleType="centerCrop" />
 
                     <LinearLayout
-                        android:id="@+id/meta_col"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
@@ -113,295 +286,560 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="Фото не выбрано"
-                            android:textColor="#F3F4F6"
-                            android:textSize="15sp"
+                            android:text="Фото"
+                            android:textColor="#0F1E36"
+                            android:textSize="12.5sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/tv_parse_meta"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Выберите или вставьте картинку расписания"
-                            android:textColor="#8B949E"
-                            android:textSize="12sp" />
+                            android:text="Готово"
+                            android:textColor="#8697B0"
+                            android:textSize="11sp" />
                     </LinearLayout>
 
                     <Button
                         android:id="@+id/btn_view_photo"
                         style="?android:attr/borderlessButtonStyle"
                         android:layout_width="wrap_content"
-                        android:layout_height="34dp"
-                        android:layout_marginStart="8dp"
+                        android:layout_height="32dp"
                         android:background="@drawable/btn_secondary_bg"
                         android:minWidth="0dp"
                         android:minHeight="0dp"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
-                        android:text="Открыть"
+                        android:text="Фото"
                         android:textAllCaps="false"
-                        android:textColor="#E5E7EB"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:visibility="gone" />
-                </LinearLayout>
-
-                <!-- Primary 50/50 Action Buttons: Pick + Paste -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btn_pick_photo"
-                        style="?android:attr/borderlessButtonStyle"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/btn_primary_bg"
-                        android:minHeight="0dp"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp"
-                        android:text="Выбрать фото"
-                        android:textAllCaps="false"
-                        android:textColor="#FFFFFF"
-                        android:textSize="14sp"
+                        android:textColor="#0F1E36"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
 
                     <Button
-                        android:id="@+id/btn_paste_photo"
+                        android:id="@+id/btn_new_photo"
                         style="?android:attr/borderlessButtonStyle"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:layout_marginStart="6dp"
                         android:background="@drawable/btn_secondary_bg"
+                        android:minWidth="0dp"
                         android:minHeight="0dp"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
-                        android:text="Вставить"
+                        android:text="Новое"
                         android:textAllCaps="false"
-                        android:textColor="#E5E7EB"
-                        android:textSize="14sp"
+                        android:textColor="#0F1E36"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Class input + Re-parse row (Proportional aligned) -->
+                <!-- Teaser Strip to Canteen Tab -->
                 <LinearLayout
+                    android:id="@+id/canteen_teaser_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
+                    android:background="@drawable/card_bg"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp">
+
+                    <TextView
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:background="@drawable/dot_amber" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Сегодня в столовке"
+                            android:textColor="#0F1E36"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_canteen_teaser"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Загружаем меню…"
+                            android:textColor="#526682"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Класс"
-                        android:textColor="#9CA3AF"
-                        android:textSize="14sp" />
+                        android:text="›"
+                        android:textColor="#8697B0"
+                        android:textSize="20sp" />
+                </LinearLayout>
+            </LinearLayout>
 
-                    <EditText
-                        android:id="@+id/et_class"
-                        android:layout_width="76dp"
-                        android:layout_height="44dp"
-                        android:layout_marginStart="10dp"
-                        android:background="@drawable/input_bg"
-                        android:gravity="center"
-                        android:hint="7А"
-                        android:imeOptions="actionDone"
-                        android:inputType="textCapCharacters"
-                        android:maxLength="4"
-                        android:maxLines="1"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="8dp"
-                        android:text="7А"
-                        android:textColor="#FFFFFF"
-                        android:textColorHint="#6B7280"
-                        android:textSize="15sp"
+            <!-- ================= TAB 2: CANTEEN ================= -->
+            <LinearLayout
+                android:id="@+id/tab_canteen_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_canteen_weekday"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.08"
+                            android:text="СТОЛОВКА"
+                            android:textColor="#8697B0"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_canteen_date"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="Сегодня"
+                            android:textColor="#0F1E36"
+                            android:textSize="25sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_canteen_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/badge_amber_bg"
+                        android:paddingStart="10dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="4dp"
+                        android:text="Загрузка…"
+                        android:textColor="#2E6EC4"
+                        android:textSize="11sp"
                         android:textStyle="bold" />
 
                     <Button
-                        android:id="@+id/btn_parse"
+                        android:id="@+id/btn_canteen_refresh"
                         style="?android:attr/borderlessButtonStyle"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:layout_marginStart="6dp"
                         android:background="@drawable/btn_secondary_bg"
+                        android:minWidth="0dp"
                         android:minHeight="0dp"
-                        android:text="Распознать заново"
-                        android:textAllCaps="false"
-                        android:textColor="#E5E7EB"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:text="↻"
+                        android:textColor="#0F1E36"
+                        android:textSize="15sp" />
+                </LinearLayout>
+
+                <!-- Segmented Control -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/seg_track_bg"
+                    android:orientation="horizontal"
+                    android:padding="3dp">
+
+                    <TextView
+                        android:id="@+id/chip_canteen_today"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@drawable/seg_active_bg"
+                        android:gravity="center"
+                        android:text="Сегодня"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/chip_canteen_next"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="След. учебн."
+                        android:textColor="#526682"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Low-RAM toggle -->
+                <!-- Macro Trio Sheet -->
                 <LinearLayout
+                    android:id="@+id/canteen_stats_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:background="@drawable/card_bg"
+                    android:orientation="horizontal"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp"
+                    android:visibility="gone">
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Экономия ОЗУ (слабый телефон)"
-                        android:textColor="#9CA3AF"
-                        android:textSize="13sp" />
+                        android:gravity="center"
+                        android:orientation="vertical">
 
-                    <Switch
-                        android:id="@+id/sw_weak_mobile"
-                        android:layout_width="wrap_content"
+                        <TextView
+                            android:id="@+id/tv_stat_kcal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0"
+                            android:textColor="#2E6EC4"
+                            android:textSize="21sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="ККАЛ"
+                            android:textColor="#8697B0"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginTop="6dp"
+                        android:layout_marginBottom="6dp"
+                        android:background="#E6EDF7" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:checked="true" />
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_stat_weight"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0 г"
+                            android:textColor="#0F1E36"
+                            android:textSize="21sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="ВЫХОД"
+                            android:textColor="#8697B0"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginTop="6dp"
+                        android:layout_marginBottom="6dp"
+                        android:background="#E6EDF7" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_stat_price"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0 ₽"
+                            android:textColor="#0F1E36"
+                            android:textSize="21sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="ЦЕНА"
+                            android:textColor="#8697B0"
+                            android:textSize="9.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
 
-                <!-- Progress indicator -->
-                <LinearLayout
-                    android:id="@+id/progress_row"
+                <!-- Empty / Weekend State -->
+                <TextView
+                    android:id="@+id/tv_canteen_empty"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:background="@drawable/input_bg"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="12dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="10dp"
+                    android:background="@drawable/card_bg"
+                    android:gravity="center"
+                    android:padding="22dp"
+                    android:text="Загружаем меню с s2dov.edusite.ru…"
+                    android:textColor="#526682"
+                    android:textSize="13sp" />
+
+                <!-- Hairline Dish List -->
+                <LinearLayout
+                    android:id="@+id/canteen_dishes_sheet"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/card_bg"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="4dp"
                     android:visibility="gone">
 
-                    <ProgressBar
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:indeterminateTint="#3B82F6" />
-
-                    <TextView
-                        android:id="@+id/tv_status"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:id="@+id/canteen_dishes_container"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:text="Распознаём таблицу..."
-                        android:textColor="#93C5FD"
-                        android:textSize="13sp" />
+                        android:orientation="vertical" />
                 </LinearLayout>
-            </LinearLayout>
-
-            <!-- Day & Date Card -->
-            <LinearLayout
-                android:id="@+id/day_banner_card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/card_bg"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingTop="12dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="12dp">
 
                 <TextView
-                    android:id="@+id/tv_day_banner"
-                    android:layout_width="0dp"
+                    android:id="@+id/tv_canteen_detail"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Нет расписания"
-                    android:textColor="#E5E7EB"
-                    android:textSize="15sp"
+                    android:layout_marginTop="10dp"
+                    android:textColor="#8697B0"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- ================= TAB 3: WIDGET & SETTINGS ================= -->
+            <LinearLayout
+                android:id="@+id/tab_widget_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.08"
+                    android:text="РАБОЧИЙ СТОЛ"
+                    android:textColor="#8697B0"
+                    android:textSize="10.5sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tv_date_pill"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/badge_num_bg"
-                    android:paddingStart="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="4dp"
-                    android:text="—"
-                    android:textColor="#93C5FD"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
-            </LinearLayout>
+                    android:layout_marginTop="1dp"
+                    android:text="Виджет и настройки"
+                    android:textColor="#0F1E36"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
 
-            <!-- Class Chips Scroller -->
-            <HorizontalScrollView
-                android:id="@+id/chips_scroll"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:scrollbars="none"
-                android:visibility="gone">
-
-                <LinearLayout
-                    android:id="@+id/classes_chips_container"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
-
-            <!-- Schedule Result Card -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/card_bg"
-                android:orientation="vertical"
-                android:padding="14dp">
-
-                <LinearLayout
+                <Button
+                    android:id="@+id/btn_pin_widget"
+                    style="?android:attr/borderlessButtonStyle"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingBottom="8dp">
-
-                    <TextView
-                        android:id="@+id/tv_result_title"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Уроки"
-                        android:textColor="#F3F4F6"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tv_widget_sync"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Виджет синхронизирован"
-                        android:textColor="#34D399"
-                        android:textSize="11sp"
-                        android:visibility="gone" />
-                </LinearLayout>
+                    android:layout_height="46dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/btn_primary_bg"
+                    android:text="Добавить виджет на рабочий стол"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tv_result_empty"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:paddingTop="6dp"
-                    android:paddingBottom="6dp"
-                    android:text="Выберите или вставьте картинку расписания — парсер найдёт классы, уроки, кабинеты и обновит виджет."
-                    android:textColor="#8B949E"
-                    android:textSize="13sp" />
+                    android:layout_marginTop="18dp"
+                    android:letterSpacing="0.08"
+                    android:text="ПАРАМЕТРЫ"
+                    android:textColor="#8697B0"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold" />
 
                 <LinearLayout
-                    android:id="@+id/lessons_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-            </LinearLayout>
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/card_bg"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="12dp">
 
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Класс"
+                            android:textColor="#0F1E36"
+                            android:textSize="14sp" />
+
+                        <EditText
+                            android:id="@+id/et_class"
+                            android:layout_width="72dp"
+                            android:layout_height="38dp"
+                            android:layout_marginStart="12dp"
+                            android:background="@drawable/input_bg"
+                            android:gravity="center"
+                            android:hint="7А"
+                            android:imeOptions="actionDone"
+                            android:inputType="textCapCharacters"
+                            android:maxLength="4"
+                            android:maxLines="1"
+                            android:text="7А"
+                            android:textColor="#0F1E36"
+                            android:textColorHint="#8697B0"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btn_parse"
+                            style="?android:attr/borderlessButtonStyle"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/btn_secondary_bg"
+                            android:minHeight="0dp"
+                            android:text="Пересчитать"
+                            android:textAllCaps="false"
+                            android:textColor="#0F1E36"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginBottom="12dp"
+                        android:background="#E6EDF7" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Экономия ОЗУ"
+                                android:textColor="#0F1E36"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Меньше памяти на слабом телефоне"
+                                android:textColor="#8697B0"
+                                android:textSize="11.5sp" />
+                        </LinearLayout>
+
+                        <Switch
+                            android:id="@+id/sw_weak_mobile"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
+
+    <!-- Floating Bottom Navigation Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="@drawable/nav_bar_bg"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/nav_schedule"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/chip_inactive_bg"
+                android:gravity="center"
+                android:text="Уроки"
+                android:textColor="#0F1E36"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/nav_canteen"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Столовка"
+                android:textColor="#8697B0"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/nav_widget"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Виджет"
+                android:textColor="#8697B0"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

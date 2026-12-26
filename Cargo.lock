@@ -193,6 +193,7 @@ dependencies = [
  "arboard",
  "chrono",
  "eframe",
+ "flate2",
  "image",
  "jni",
  "pure-onnx-ocr",
